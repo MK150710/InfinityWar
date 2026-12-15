@@ -65,6 +65,11 @@ while selecting:
                         clock.tick(60)
                         fade -= 8  # Controls fade speed
                     break
+            if not selecting:
+                break
+
+    if not selecting:
+        continue
 
     screen.blit(darkBG, (0, 0))
 
