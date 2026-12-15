@@ -30,7 +30,7 @@ CapSelect = pygame.transform.scale(pygame.image.load("assets/Initial/Cap.png").c
 ThorSelect = pygame.transform.scale(pygame.image.load("assets/Initial/Thor.png").convert_alpha(), (boxWidth, boxHeight))
 
 characters = [
-    {"name" : "Iron Man", "rect": box1, "image": TonySelect},
+    {"name" : "IronMan", "rect": box1, "image": TonySelect},
     {"name" : "Thor", "rect": box2, "image": ThorSelect},
     {"name" : "Cap", "rect": box3, "image": CapSelect},
 ]
@@ -97,8 +97,8 @@ while running:
 
     screen.blit(background, (0, 0))
     # Bar scale units for easy iteration
-    WXI = 0.1 # start width
-    WXF = 0.9 # end width
+    WXI = 0.2 # start width
+    WXF = 0.81 # end width
     HXI = 0.9
     HXF = 0.97
     #MAIN BOX
@@ -106,10 +106,20 @@ while running:
     pygame.draw.line(screen, (0, 0, 0),(WIDTH*WXI, HEIGHT*HXI),(WIDTH*WXI, HEIGHT*HXF),4)
     pygame.draw.line(screen, (0, 0, 0),(WIDTH*WXI, HEIGHT*HXF),(WIDTH*WXF, HEIGHT*HXF),4)
     pygame.draw.line(screen, (0, 0, 0),(WIDTH*WXF, HEIGHT*HXI),(WIDTH*WXF, HEIGHT*HXF),4)
+
+    charWidth = 200
+    charHeight = 200
+
+    Thanos1 = pygame.transform.scale(pygame.image.load("assets/Thanos/Frame1.png").convert_alpha(), (charWidth, charHeight))
+    Thanos2 = pygame.transform.scale(pygame.image.load("assets/Thanos/Frame2.png").convert_alpha(), (charWidth, charHeight))
+    Char1 = pygame.transform.scale(pygame.image.load(f"assets/{chosen}/Frame1.png").convert_alpha(), (charWidth, charHeight))
+    Char2 = pygame.transform.scale(pygame.image.load(f"assets/{chosen}/Frame2.png").convert_alpha(), (charWidth, charHeight))
+    Char3 = pygame.transform.scale(pygame.image.load(f"assets/{chosen}/Frame3.png").convert_alpha(), (charWidth, charHeight))
+    screen.blit(Thanos1, (540, 50) )
+    screen.blit(Char1, (0, 50))
     
     pygame.display.flip()
     clock.tick(60)
 
 pygame.quit()
 sys.exit()
-
