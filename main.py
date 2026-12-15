@@ -54,6 +54,18 @@ while selecting:
                     print(f"Chosen: {chosen}")
                     selecting = False
 
+                    # Gonna try a cool fading effect
+                    fade = 255
+                    while fade > 0 and running:
+
+                        screen.blit(background, (0, 0))
+                        darkBG.set_alpha(fade)
+                        screen.blit(darkBG, (0, 0))
+                        pygame.display.flip()
+                        clock.tick(60)
+                        fade -= 8  # Controls fade speed
+                    break
+
     screen.blit(darkBG, (0, 0))
 
     for char in characters:
