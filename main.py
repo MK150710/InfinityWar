@@ -14,8 +14,56 @@ loadedImage = pygame.image.load("assets/background.png").convert()
 
 background = pygame.transform.scale(loadedImage, (WIDTH, HEIGHT))
 
+darkBG = background.copy()
+darkBG.fill((80, 80, 80), special_flags=pygame.BLEND_RGB_MULT)
+
+boxWidth = int(WIDTH * 0.22)
+boxHeight = int(HEIGHT * 0.65)
+boxY = int(HEIGHT * 0.2)
+
+box1 = pygame.Rect(int(WIDTH * 0.12), boxY, boxWidth, boxHeight)
+box2 = pygame.Rect(int(WIDTH * 0.39), boxY, boxWidth, boxHeight)
+box3 = pygame.Rect(int(WIDTH * 0.66), boxY, boxWidth, boxHeight)
+
+TonySelect = pygame.transform.scale(pygame.image.load("assets/Initial/IronMan.png").convert_alpha(), (boxWidth, boxHeight))
+CapSelect = pygame.transform.scale(pygame.image.load("assets/Initial/Cap.png").convert_alpha(), (boxWidth, boxHeight))
+ThorSelect = pygame.transform.scale(pygame.image.load("assets/Initial/Thor.png").convert_alpha(), (boxWidth, boxHeight))
+
+characters = [
+    {"name" : "Iron Man", "rect": box1, "image": TonySelect},
+    {"name" : "Thor", "rect": box2, "image": ThorSelect},
+    {"name" : "Cap", "rect": box3, "image": CapSelect},
+]
+
+
 clock = pygame.time.Clock()
+chosen = None
+selecting = True
 running = True
+
+while selecting:
+    mouse = pygame.mouse.get_pos()
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and (event.key == pygame.K_w and (pygame.key.get_mods() & pygame.KMOD_LCTRL))):
+            running = False
+            selecting = False
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            for char in characters:
+                if char["rect"].collidepoint(mouse):
+                    chosen = char["name"]
+                    print(f"Chosen: {chosen}")
+                    selecting = False
+
+    screen.blit(darkBG, (0, 0))
+
+    for char in characters:
+        rect = char["rect"]
+        screen.blit(char["image"], rect.topleft)
+        border_color = (255, 215, 0) if rect.collidepoint(mouse) else (255, 255, 255) # Dam thast coool
+        pygame.draw.rect(screen, border_color, rect, 4)
+
+    pygame.display.flip()
+    clock.tick(60)
 
 while running:
     for event in pygame.event.get():
