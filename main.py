@@ -4,8 +4,8 @@ import sys
 pygame.init()
 
 SCALE = 0.6 
-WIDTH = 1280 * SCALE
-HEIGHT = 720 * SCALE
+WIDTH = int(1280 * SCALE)
+HEIGHT = int(720 * SCALE)
 
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("FIGHT THANOS")
@@ -35,7 +35,6 @@ characters = [
     {"name" : "Cap", "rect": box3, "image": CapSelect},
 ]
 
-
 clock = pygame.time.Clock()
 chosen = None
 selecting = True
@@ -54,16 +53,15 @@ while selecting:
                     print(f"Chosen: {chosen}")
                     selecting = False
 
-                    # Gonna try a cool fading effect
+                    # Fade effect
                     fade = 255
                     while fade > 0 and running:
-
                         screen.blit(background, (0, 0))
                         darkBG.set_alpha(fade)
                         screen.blit(darkBG, (0, 0))
                         pygame.display.flip()
-                        clock.tick(60)
-                        fade -= 8  # Controls fade speed
+                        clock.tick(30)
+                        fade -= 8 
                     break
             if not selecting:
                 break
@@ -76,37 +74,14 @@ while selecting:
     for char in characters:
         rect = char["rect"]
         screen.blit(char["image"], rect.topleft)
-        border_color = (255, 215, 0) if rect.collidepoint(mouse) else (255, 255, 255) # Dam thast coool
+        border_color = (255, 215, 0) if rect.collidepoint(mouse) else (255, 255, 255)
         pygame.draw.rect(screen, border_color, rect, 4)
 
     pygame.display.flip()
-    clock.tick(60)
+    clock.tick(30)
 
-while running:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
-        elif event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_SPACE:
-                # Main game
-                pass
-            elif event.key == pygame.K_w:
-                mods = pygame.key.get_mods()
-                if mods & pygame.KMOD_LCTRL:
-                    running = False
-
-    screen.blit(background, (0, 0))
-    # Bar scale units for easy iteration
-    WXI = 0.2 # start width
-    WXF = 0.81 # end width
-    HXI = 0.9
-    HXF = 0.97
-    #MAIN BOX
-    pygame.draw.line(screen, (0, 0, 0),(WIDTH*WXI, HEIGHT*HXI),(WIDTH*WXF, HEIGHT*HXI),4)
-    pygame.draw.line(screen, (0, 0, 0),(WIDTH*WXI, HEIGHT*HXI),(WIDTH*WXI, HEIGHT*HXF),4)
-    pygame.draw.line(screen, (0, 0, 0),(WIDTH*WXI, HEIGHT*HXF),(WIDTH*WXF, HEIGHT*HXF),4)
-    pygame.draw.line(screen, (0, 0, 0),(WIDTH*WXF, HEIGHT*HXI),(WIDTH*WXF, HEIGHT*HXF),4)
-
+# Load game assets if still running
+if running:
     charWidth = 200
     charHeight = 200
 
@@ -115,11 +90,81 @@ while running:
     Char1 = pygame.transform.scale(pygame.image.load(f"assets/{chosen}/Frame1.png").convert_alpha(), (charWidth, charHeight))
     Char2 = pygame.transform.scale(pygame.image.load(f"assets/{chosen}/Frame2.png").convert_alpha(), (charWidth, charHeight))
     Char3 = pygame.transform.scale(pygame.image.load(f"assets/{chosen}/Frame3.png").convert_alpha(), (charWidth, charHeight))
-    screen.blit(Thanos1, (540, 50) )
-    screen.blit(Char1, (0, 50))
+
+animCount = 0
+WXI = 0.2 
+WXF = 0.8 
+HXI = 0.9
+HXF = 0.97
+DIFF = (WXF - WXI) / 4
+
+barCenter = WIDTH * ((WXI + WXF) / 2)
+xSlide = barCenter
+vel = 20
+spK = 0.0075
+disp = 0
+shoot = False
+hit_pause_timer = 0
+
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        elif event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE and not shoot and hit_pause_timer == 0:
+                shoot = True
+                animCount = 0
+            elif event.key == pygame.K_w:
+                mods = pygame.key.get_mods()
+                if mods & pygame.KMOD_LCTRL:
+                    running = False
+
+    screen.blit(background, (0, 0))
+
+    pygame.draw.line(screen, (0, 0, 0), (WIDTH * WXI, HEIGHT * HXI), (WIDTH * WXF, HEIGHT * HXI), 4)
+    pygame.draw.line(screen, (0, 0, 0), (WIDTH * WXI, HEIGHT * HXI), (WIDTH * WXI, HEIGHT * HXF), 4)
+    pygame.draw.line(screen, (0, 0, 0), (WIDTH * WXI, HEIGHT * HXF), (WIDTH * WXF, HEIGHT * HXF), 4)
+    pygame.draw.line(screen, (0, 0, 0), (WIDTH * WXF, HEIGHT * HXI), (WIDTH * WXF, HEIGHT * HXF), 4)
+    pygame.draw.line(screen, (0, 0, 0), (WIDTH * (WXI + DIFF), HEIGHT * HXI), (WIDTH * (WXI + DIFF), HEIGHT * HXF), 4)
+    pygame.draw.line(screen, (0, 0, 0), (WIDTH * (WXI + DIFF * 2), HEIGHT * HXI), (WIDTH * (WXI + DIFF * 2), HEIGHT * HXF), 4)
+    pygame.draw.line(screen, (0, 0, 0), (WIDTH * (WXI + DIFF * 3), HEIGHT * HXI), (WIDTH * (WXI + DIFF * 3), HEIGHT * HXF), 4)
+
+    if shoot:
+        animCount += 1
+        frame = (animCount // 10) % 3
+        
+        if frame == 0:
+            screen.blit(Char1, (0, 50))
+            screen.blit(Thanos1, (540, 50))
+        elif frame == 1:
+            screen.blit(Char2, (0, 50))
+            screen.blit(Thanos1, (540, 50))
+        else:
+            screen.blit(Char3, (0, 50))
+            screen.blit(Thanos2, (540, 50))
+            
+        if animCount >= 30:
+            shoot = False
+            animCount = 0
+            hit_pause_timer = 30  
+    else:
+        screen.blit(Char1, (0, 50))
+        screen.blit(Thanos1, (540, 50))
+            
+    if not shoot and hit_pause_timer == 0:
+        disp = xSlide - barCenter
+        acc = -spK * disp
+        vel += acc
+        xSlide += vel
+    elif hit_pause_timer > 0:
+        hit_pause_timer -= 1
     
+    ySlide = HEIGHT * ((HXI + HXF) / 2)
+    slideRad = int((HEIGHT * (HXF - HXI)) * 0.75) 
+    pygame.draw.circle(screen, (255, 50, 50), (int(xSlide), int(ySlide)), slideRad, 5)
+
     pygame.display.flip()
-    clock.tick(60)
+    clock.tick(30)
 
 pygame.quit()
 sys.exit()
