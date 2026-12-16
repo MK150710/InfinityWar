@@ -60,7 +60,7 @@ while selecting:
                         darkBG.set_alpha(fade)
                         screen.blit(darkBG, (0, 0))
                         pygame.display.flip()
-                        clock.tick(30) # Matched to 30 FPS
+                        clock.tick(30)
                         fade -= 8 
                     break
             if not selecting:
@@ -114,6 +114,8 @@ hbX = 540
 hbY = 25
 
 while running:
+    slideRad = int((HEIGHT * (HXF - HXI)) * 0.75) 
+
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
@@ -121,10 +123,19 @@ while running:
             if event.key == pygame.K_SPACE and not shoot and hit_pause_timer == 0:
                 shoot = True
                 animCount = 0
-                if disp != 0:
-                    damage = MAX_HEALTH * 3 / abs(disp)
+                
+                raw_disp = xSlide - barCenter
+                if raw_disp > 0:
+                    edge_disp = raw_disp - slideRad
+                elif raw_disp < 0:
+                    edge_disp = raw_disp + slideRad
+                else:
+                    edge_disp = 0
+                
+                if edge_disp != 0:
+                    damage = max(10.0, 50.0 - abs(edge_disp) * 0.5)
                     bigMacHealth = max(0.0, bigMacHealth - damage)
-                    if bigMacHealth <=0:
+                    if bigMacHealth <= 0:
                         running = False
             elif event.key == pygame.K_w:
                 mods = pygame.key.get_mods()
@@ -163,6 +174,7 @@ while running:
         screen.blit(Char1, (0, 50))
         screen.blit(Thanos1, (540, 50))
             
+    # Physics movement runs every frame outside the event loop
     if not shoot and hit_pause_timer == 0:
         disp = xSlide - barCenter
         acc = -spK * disp
@@ -172,7 +184,6 @@ while running:
         hit_pause_timer -= 1
     
     ySlide = HEIGHT * ((HXI + HXF) / 2)
-    slideRad = int((HEIGHT * (HXF - HXI)) * 0.75) 
     pygame.draw.circle(screen, (255, 50, 50), (int(xSlide), int(ySlide)), slideRad, 5)
 
     pygame.draw.rect(screen, (200, 0, 0), (hbX, hbY, hbWidth, hbHeight))
