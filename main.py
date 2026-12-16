@@ -231,7 +231,7 @@ def play_game():
             screen.blit(darkBG, (0, 0))
 
             text_over = fontL.render("GAME OVER", True, (255, 50, 50))
-            text_tries = fontS.render(f"U finished thanos in {tries} tries", True, (255, 255, 255))
+            text_tries = fontS.render(f"You finished thanos in {tries} tries! Well done!", True, (255, 255, 255))
             text_prompt = fontS.render("Press Enter/Space to Play Again, or any other key to Exit", True, (200, 200, 200))
 
             screen.blit(text_over, (WIDTH // 2 - text_over.get_width() // 2, HEIGHT // 3))
