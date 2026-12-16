@@ -11,6 +11,7 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("FIGHT THANOS")
 
 def play_game():
+    
     loadedImage = pygame.image.load("assets/background.png").convert()
 
     background = pygame.transform.scale(loadedImage, (WIDTH, HEIGHT))
@@ -103,7 +104,7 @@ def play_game():
     spK = 0.0075
     disp = 0
     shoot = False
-    hit_pause_timer = 0
+    pauseTime = 30
 
     MAX_HEALTH = 100.0
     bigMacHealth = 100.0
@@ -112,6 +113,8 @@ def play_game():
     hbX = 540
     hbY = 25
 
+    tries = 0
+
     while running:
         slideRad = int((HEIGHT * (HXF - HXI)) * 0.75) 
 
@@ -119,9 +122,11 @@ def play_game():
             if event.type == pygame.QUIT:
                 running = False
             elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_SPACE and not shoot and hit_pause_timer == 0:
+                if event.key == pygame.K_SPACE and not shoot and pauseTime == 0:
                     shoot = True
                     animCount = 0
+
+                    tries += 1
                     
                     raw_disp = xSlide - barCenter
                     if raw_disp > 0:
@@ -164,22 +169,25 @@ def play_game():
             else:
                 screen.blit(Char3, (0, 50))
                 screen.blit(Thanos2, (540, 50))
+                if chosen == "Cap":
+                    shield = pygame.transform.scale(pygame.image.load("assets/Cap/Shield.png").convert_alpha(), (150, 150))
+                    screen.blit(shield, (450, 50))
                 
             if animCount >= 30:
                 shoot = False
                 animCount = 0
-                hit_pause_timer = 30  
+                pauseTime = 30  
         else:
             screen.blit(Char1, (0, 50))
             screen.blit(Thanos1, (540, 50))
                 
-        if not shoot and hit_pause_timer == 0:
+        if not shoot :
             disp = xSlide - barCenter
             acc = -spK * disp
             vel += acc
             xSlide += vel
-        elif hit_pause_timer > 0:
-            hit_pause_timer -= 1
+        if pauseTime > 0:
+            pauseTime -= 1
         
         ySlide = HEIGHT * ((HXI + HXF) / 2)
         pygame.draw.circle(screen, (255, 50, 50), (int(xSlide), int(ySlide)), slideRad, 5)
