@@ -27,11 +27,11 @@ box3 = pygame.Rect(int(WIDTH * 0.66), boxY, boxWidth, boxHeight)
 
 TonySelect = pygame.transform.scale(pygame.image.load("assets/Initial/IronMan.png").convert_alpha(), (boxWidth, boxHeight))
 CapSelect = pygame.transform.scale(pygame.image.load("assets/Initial/Cap.png").convert_alpha(), (boxWidth, boxHeight))
-ThorSelect = pygame.transform.scale(pygame.image.load("assets/Initial/Thor.png").convert_alpha(), (boxWidth, boxHeight))
+# ThorSelect = pygame.transform.scale(pygame.image.load("assets/Initial/Thor.png").convert_alpha(), (boxWidth, boxHeight))
 
 characters = [
     {"name" : "IronMan", "rect": box1, "image": TonySelect},
-    {"name" : "Thor", "rect": box2, "image": ThorSelect},
+    # {"name" : "Thor", "rect": box2, "image": ThorSelect},
     {"name" : "Cap", "rect": box3, "image": CapSelect},
 ]
 
