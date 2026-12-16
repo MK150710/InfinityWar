@@ -215,6 +215,7 @@ def play_game():
     if won:
         fontL = pygame.font.SysFont(None, int(50 * SCALE * 2))
         fontS = pygame.font.SysFont(None, int(30 * SCALE * 2))
+        fontD = pygame.font.SysFont("segoeui,arial,helvetica", int(12 * SCALE * 2))
         inp = True
         again = False
         while inp:
@@ -233,10 +234,12 @@ def play_game():
             text_over = fontL.render("GAME OVER", True, (255, 50, 50))
             text_tries = fontS.render(f"You finished thanos in {tries} tries! Well done!", True, (255, 255, 255))
             text_prompt = fontS.render("Press Enter/Space to Play Again, or any other key to Exit", True, (200, 200, 200))
+            text_disclaimer = fontD.render("Disclaimer: This project is not affiliated in any way with Avengers or Marvel Studios. It is purely a fan based project. ", True, (255, 255, 255))
 
             screen.blit(text_over, (WIDTH // 2 - text_over.get_width() // 2, HEIGHT // 3))
             screen.blit(text_tries, (WIDTH // 2 - text_tries.get_width() // 2, HEIGHT // 3 + 70))
             screen.blit(text_prompt, (WIDTH // 2 - text_prompt.get_width() // 2, HEIGHT // 3 + 130))
+            screen.blit(text_disclaimer, (WIDTH // 2 - text_prompt.get_width() // 2, HEIGHT // 3 + 200))
 
             pygame.display.flip()
             clock.tick(30)
