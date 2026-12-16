@@ -60,7 +60,7 @@ while selecting:
                         darkBG.set_alpha(fade)
                         screen.blit(darkBG, (0, 0))
                         pygame.display.flip()
-                        clock.tick(30)
+                        clock.tick(30) # Matched to 30 FPS
                         fade -= 8 
                     break
             if not selecting:
@@ -106,6 +106,13 @@ disp = 0
 shoot = False
 hit_pause_timer = 0
 
+MAX_HEALTH = 100.0
+bigMacHealth = 100.0
+hbWidth = 200
+hbHeight = 20
+hbX = 540
+hbY = 25
+
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -114,6 +121,11 @@ while running:
             if event.key == pygame.K_SPACE and not shoot and hit_pause_timer == 0:
                 shoot = True
                 animCount = 0
+                if disp != 0:
+                    damage = MAX_HEALTH * 3 / abs(disp)
+                    bigMacHealth = max(0.0, bigMacHealth - damage)
+                    if bigMacHealth <=0:
+                        running = False
             elif event.key == pygame.K_w:
                 mods = pygame.key.get_mods()
                 if mods & pygame.KMOD_LCTRL:
@@ -162,6 +174,12 @@ while running:
     ySlide = HEIGHT * ((HXI + HXF) / 2)
     slideRad = int((HEIGHT * (HXF - HXI)) * 0.75) 
     pygame.draw.circle(screen, (255, 50, 50), (int(xSlide), int(ySlide)), slideRad, 5)
+
+    pygame.draw.rect(screen, (200, 0, 0), (hbX, hbY, hbWidth, hbHeight))
+    currentHPWidth = int(hbWidth * (bigMacHealth / MAX_HEALTH))
+    if currentHPWidth > 0:
+        pygame.draw.rect(screen, (0, 200, 0), (hbX, hbY, currentHPWidth, hbHeight))
+    pygame.draw.rect(screen, (0, 0, 0), (hbX, hbY, hbWidth, hbHeight), 2)
 
     pygame.display.flip()
     clock.tick(30)
