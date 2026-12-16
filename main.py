@@ -87,10 +87,14 @@ def play_game():
 
         Thanos1 = pygame.transform.scale(pygame.image.load("assets/Thanos/Frame1.png").convert_alpha(), (charWidth, charHeight))
         Thanos2 = pygame.transform.scale(pygame.image.load("assets/Thanos/Frame2.png").convert_alpha(), (charWidth, charHeight))
+        Thanos3 = pygame.transform.scale(pygame.image.load("assets/Thanos/Frame3.png").convert_alpha(), (charWidth, charHeight))
         Char1 = pygame.transform.scale(pygame.image.load(f"assets/{chosen}/Frame1.png").convert_alpha(), (charWidth, charHeight))
         Char2 = pygame.transform.scale(pygame.image.load(f"assets/{chosen}/Frame2.png").convert_alpha(), (charWidth, charHeight))
         Char3 = pygame.transform.scale(pygame.image.load(f"assets/{chosen}/Frame3.png").convert_alpha(), (charWidth, charHeight))
-        shield = pygame.transform.scale(pygame.image.load("assets/Cap/Shield.png").convert_alpha(), (150, 150))
+
+        shield = None
+        if chosen == "Cap":
+            shield = pygame.transform.scale(pygame.image.load("assets/Cap/Shield.png").convert_alpha(), (150, 150))
 
     animCount = 0
     WXI = 0.2 
@@ -115,13 +119,14 @@ def play_game():
     hbY = 25
 
     tries = 0
+    won = False
 
     while running:
         slideRad = int((HEIGHT * (HXF - HXI)) * 0.75) 
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                running = False
+                return False
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE and not shoot and pauseTime == 0:
                     shoot = True
@@ -141,7 +146,8 @@ def play_game():
                         damage = max(10.0, 50.0 - abs(edge_disp) * 0.5)
                         bigMacHealth = max(0.0, bigMacHealth - damage)
                         if bigMacHealth <= 0:
-                            running = False
+                            won = True
+                            break
                 elif event.key == pygame.K_w:
                     mods = pygame.key.get_mods()
                     if mods & pygame.KMOD_LCTRL:
@@ -160,7 +166,6 @@ def play_game():
         if shoot:
             animCount += 1
             frame = (animCount // 10) % 3
-            
             if frame == 0:
                 screen.blit(Char1, (0, 50))
                 screen.blit(Thanos1, (540, 50))
@@ -168,26 +173,32 @@ def play_game():
                 screen.blit(Char2, (0, 50))
                 screen.blit(Thanos1, (540, 50))
             else:
+                t_frame = Thanos3 if won else Thanos2
                 screen.blit(Char3, (0, 50))
-                screen.blit(Thanos2, (540, 50))
-                if chosen == "Cap":
+                screen.blit(t_frame, (540, 50))
+                if chosen == "Cap" and shield:
                     screen.blit(shield, (450, 50))
                 
             if animCount >= 30:
                 shoot = False
                 animCount = 0
                 pauseTime = 30  
+                if won:
+                    break
         else:
             screen.blit(Char1, (0, 50))
             screen.blit(Thanos1, (540, 50))
                 
-        if not shoot :
+        if not shoot:
             disp = xSlide - barCenter
             acc = -spK * disp
             vel += acc
             xSlide += vel
+            
         if pauseTime > 0:
             pauseTime -= 1
+            if pauseTime == 0 and won:
+                running = False
         
         ySlide = HEIGHT * ((HXI + HXF) / 2)
         pygame.draw.circle(screen, (255, 50, 50), (int(xSlide), int(ySlide)), slideRad, 5)
@@ -200,14 +211,45 @@ def play_game():
 
         pygame.display.flip()
         clock.tick(30)
+
+    if won:
+        fontL = pygame.font.SysFont(None, int(50 * SCALE * 2))
+        fontS = pygame.font.SysFont(None, int(30 * SCALE * 2))
+        inp = True
+        again = False
+        while inp:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return False
+                elif event.type == pygame.KEYDOWN:
+                    if event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                        again = True
+                        inp = False
+                    else:
+                        inp = False
+
+            screen.blit(darkBG, (0, 0))
+
+            text_over = fontL.render("GAME OVER", True, (255, 50, 50))
+            text_tries = fontS.render(f"U finished thanos in {tries} tries", True, (255, 255, 255))
+            text_prompt = fontS.render("Press Enter/Space to Play Again, or any other key to Exit", True, (200, 200, 200))
+
+            screen.blit(text_over, (WIDTH // 2 - text_over.get_width() // 2, HEIGHT // 3))
+            screen.blit(text_tries, (WIDTH // 2 - text_tries.get_width() // 2, HEIGHT // 3 + 70))
+            screen.blit(text_prompt, (WIDTH // 2 - text_prompt.get_width() // 2, HEIGHT // 3 + 130))
+
+            pygame.display.flip()
+            clock.tick(30)
+
+        return again
     
-    return True
+    return False
 
 
 if __name__ == "__main__":
     while True:
-        ye = play_game()
-        if not ye:
+        again = play_game()
+        if not again:
             break
 pygame.quit()
 sys.exit()
