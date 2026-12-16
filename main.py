@@ -90,6 +90,7 @@ def play_game():
         Char1 = pygame.transform.scale(pygame.image.load(f"assets/{chosen}/Frame1.png").convert_alpha(), (charWidth, charHeight))
         Char2 = pygame.transform.scale(pygame.image.load(f"assets/{chosen}/Frame2.png").convert_alpha(), (charWidth, charHeight))
         Char3 = pygame.transform.scale(pygame.image.load(f"assets/{chosen}/Frame3.png").convert_alpha(), (charWidth, charHeight))
+        shield = pygame.transform.scale(pygame.image.load("assets/Cap/Shield.png").convert_alpha(), (150, 150))
 
     animCount = 0
     WXI = 0.2 
@@ -170,7 +171,6 @@ def play_game():
                 screen.blit(Char3, (0, 50))
                 screen.blit(Thanos2, (540, 50))
                 if chosen == "Cap":
-                    shield = pygame.transform.scale(pygame.image.load("assets/Cap/Shield.png").convert_alpha(), (150, 150))
                     screen.blit(shield, (450, 50))
                 
             if animCount >= 30:
